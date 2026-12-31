@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year 2027</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: radial-gradient(circle at top, #681020, #180008 55%, #050505);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 650px;
+  text-align: center;
+  padding: 35px 22px;
+  border: 1px solid #d6aa37;
+  border-radius: 24px;
+  background: rgba(15, 0, 5, 0.88);
+  box-shadow: 0 0 35px #8b102b66;
+}
+
+h1, h2 {
+  color: #ffd700;
+}
+
+p {
+  line-height: 1.7;
+  font-size: 17px;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid gold;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #850d27, #39000e);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #b51c3e;
+  transform: scale(1.02);
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid gold;
+  font-size: 17px;
+  margin: 15px 0;
+}
+
+.option.selected {
+  background: linear-gradient(120deg, #b8860b, #6d1026);
+  border: 2px solid white;
+}
+
+#progress {
+  width: 100%;
+  height: 8px;
+  background: #333;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+
+#bar {
+  height: 100%;
+  width: 0;
+  background: gold;
+  transition: width .4s;
+}
+
+.small {
+  color: #e5c5c5;
+  font-size: 13px;
+}
+
+#result {
+  text-align: left;
+  line-height: 1.8;
+}
+
+.fire {
+  font-size: 35px;
+  animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 5px gold; }
+  to { text-shadow: 0 0 25px red, 0 0 35px gold; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div id="app"></div>
+</div>
+
+<script>
+const questions = [
+["Choose Your Gift 🎁", [
+"🎁 Golden Gift", "💎 Diamond Gift", "🌹 Rose Gift",
+"👑 Royal Gift", "✨ Magic Gift"
+]],
+["Choose Your Colour 🎨", [
+"❤️ Red", "💙 Blue", "💜 Purple", "💛 Gold", "🖤 Black"
+]],
+["Choose Your Dream 🌟", [
+"🎓 Education", "💼 Dream Job", "✈️ Travel",
+"🏡 Happy Family", "💰 Financial Success"
+]],
+["Choose Your Happiness 😊", [
+"❤️ Love", "👨‍👩‍👧 Family", "👯 Friendship",
+"🌈 Peace", "🏆 Success"
+]],
+["Choose Your Lucky Star ⭐", [
+"🌟 Shining Star", "🌙 Moon", "☀️ Sunshine",
+"🌌 Galaxy", "💫 Shooting Star"
+]],
+["Choose A Flower 🌹", [
+"🌹 Rose", "🌻 Sunflower", "🌷 Tulip",
+"🌺 Hibiscus", "🪷 Lotus"
+]],
+["Choose Your Wish 💌", [
+"More Happiness", "More Success", "More Love",
+"More Confidence", "More Peace"
+]],
+["Choose A Memory 📸", [
+"Childhood", "Family", "Best Friends",
+"Achievements", "Adventures"
+]],
+["Choose Lucky Charm 🍀", [
+"🍀 Clover", "🦋 Butterfly", "🧿 Evil Eye",
+"🌈 Rainbow", "⭐ Lucky Star"
+]],
+["Leave Behind 🍃", [
+"Fear", "Sadness", "Overthinking",
+"Negative Thoughts", "Self Doubt"
+]],
+["Welcome Something New 🌅", [
+"Confidence", "Opportunities", "Positive Energy",
+"Friendships", "Success"
+]],
+["Choose Celebration 🎉", [
+"🎆 Fireworks", "🎂 Cake", "💃 Dance",
+"🎶 Music", "🥳 Party"
+]],
+["Make A Promise 🤝", [
+"Believe in Myself", "Never Give Up", "Keep Smiling",
+"Follow My Dreams", "Be Kind"
+]],
+["Choose Your Vibe ✨", [
+"🌸 Peaceful", "🔥 Powerful", "👑 Royal",
+"🌈 Colourful", "💫 Magical"
+]],
+["Final Wish ❤️", [
+"Beautiful Life", "Successful Future", "Happy Heart",
+"Strong Mind", "Wonderful Year"
+]]
+];
+
+const giftMessages = {
+"🎁 Golden Gift": "May your year shine with happiness and success! ✨",
+"💎 Diamond Gift": "You are precious. Never stop believing in yourself! 💎",
+"🌹 Rose Gift": "May love and kindness surround you every day! 🌹",
+"👑 Royal Gift": "May you achieve greatness and reach your dreams! 👑",
+"✨ Magic Gift": "May beautiful surprises come into your life! ✨"
+};
+
+let page = 0;
+let visitorName = "";
+let answers = {};
+let selected = "";
+let giftMessage = "";
+
+const app = document.getElementById("app");
+
+function button(label, action) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = action;
+  app.appendChild(b);
+}
+
+function showWelcome() {
+  app.innerHTML = `
+    <div class="fire">🎆 ✨ 🎇</div>
+    <h1>WELCOME TO 2027</h1>
+    <p>A magical New Year journey is waiting for you!</p>
+    <p>15 beautiful choices. One special journey.</p>
+  `;
+  button("START YOUR JOURNEY ❤️", () => {
+    page = 1;
+    render();
+  });
+}
+
+function showName() {
+  app.innerHTML = `
+    <h1>💌 What Is Your Name?</h1>
+    <p>First, tell us your beautiful name.</p>
+    <input id="visitorName" placeholder="Enter your name">
+  `;
+  button("CONTINUE ➡️", () => {
+    const value = document.getElementById("visitorName").value.trim();
+    if (!value) {
+      alert("Please enter your name!");
+      return;
+    }
+    visitorName = value;
+    page = 2;
+    render();
+  });
+}
+
+function showQuestion() {
+  const index = page - 2;
+  const [question, options] = questions[index];
+
+  app.innerHTML = `
+    <p class="small">HELLO ${escapeHTML(visitorName)}</p>
+    <div id="progress"><div id="bar"></div></div>
+    <p class="small">SCREEN ${index + 1} OF 15</p>
+    <h2>${question}</h2>
+    <p>Select your favourite option:</p>
+    <div id="choices"></div>
+  `;
+
+  document.getElementById("bar").style.width =
+    ((index + 1) / 15 * 100) + "%";
+
+  const choices = document.getElementById("choices");
+
+  options.forEach(option => {
+    const b = document.createElement("button");
+    b.textContent = option;
+    b.className = "option" +
+      (answers[question] === option ? " selected" : "");
+
+    b.onclick = () => {
+      selected = option;
+      document.querySelectorAll(".option").forEach(x =>
+        x.classList.remove("selected")
+      );
+      b.classList.add("selected");
+    };
+
+    choices.appendChild(b);
+  });
+
+  button("NEXT ➡️", () => {
+    if (!selected && !answers[question]) {
+      alert("Please select one option!");
+      return;
+    }
+
+    answers[question] = selected || answers[question];
+
+    if (index === 0) {
+      giftMessage = giftMessages[answers[question]];
+    }
+
+    selected = "";
+    page++;
+    render();
+  });
+
+  if (index > 0) {
+    button("⬅️ BACK", () => {
+      page--;
+      selected = answers[questions[page - 2][0]] || "";
+      render();
+    });
+  }
+}
+
+function showLetter() {
+  app.innerHTML = `
+    <div class="fire">💌</div>
+    <h1>A SECRET LETTER</h1>
+    <h2>Dear ${escapeHTML(visitorName)},</h2>
+    <p>
+      May all your dreams come true.<br>
+      May your life be filled with happiness,
+      love, success and beautiful memories.
+    </p>
+    <p>You deserve the best! ❤️</p>
+  `;
+
+  button("OPEN FINAL SURPRISE 🎁", () => {
+    page = 18;
+    render();
+  });
+}
+
+function saveReport() {
+  const reports = JSON.parse(
+    localStorage.getItem("newYear2027Reports") || "[]"
+  );
+
+  reports.push({
+    name: visitorName,
+    date: new Date().toLocaleString(),
+    selections: {...answers}
+  });
+
+  localStorage.setItem(
+    "newYear2027Reports",
+    JSON.stringify(reports)
+  );
+}
+
+function showFinal() {
+  if (!window.reportSaved) {
+    saveReport();
+    window.reportSaved = true;
+  }
+
+  app.innerHTML = `
+    <div class="fire">🎆 🎇 🎆</div>
+    <h1>HAPPY NEW YEAR 2027</h1>
+    <h2>Dear ${escapeHTML(visitorName)}</h2>
+    <p>${escapeHTML(giftMessage)}</p>
+    <h2>✨ A Magical Year Awaits You! ✨</h2>
+    <p>May your 2027 be full of magical moments!</p>
+  `;
+
+  button("SEE MY JOURNEY ❤️", () => {
+    page = 19;
+    render();
+  });
+}
+
+function showSummary() {
+  app.innerHTML = `
+    <h1>❤️ YOUR 2027 JOURNEY</h1>
+    <p>Name: ${escapeHTML(visitorName)}</p>
+    <div id="result"></div>
+    <p class="fire">🎉 🎊 🎆</p>
+    <h2>Your journey has been saved!</h2>
+  `;
+
+  const result = document.getElementById("result");
+
+  questions.forEach(([question]) => {
+    const p = document.createElement("p");
+    p.textContent = question + ": " + (answers[question] || "");
+    result.appendChild(p);
+  });
+
+  button("START AGAIN 🔄", () => {
+    page = 0;
+    visitorName = "";
+    answers = {};
+    selected = "";
+    giftMessage = "";
+    window.reportSaved = false;
+    render();
+  });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function downloadReport() {
+  const reports = JSON.parse(
+    localStorage.getItem("newYear2027Reports") || "[]"
+  );
+
+  if (!reports.length) {
+    alert("No visitor reports available yet.");
+    return;
+  }
+
+  const columns = ["Name", "Date", ...questions.map(q => q[0])];
+
+  const rows = reports.map(r => [
+    r.name,
+    r.date,
+    ...questions.map(q => r.selections[q[0]] || "")
+  ]);
+
+  const csv = [columns, ...rows].map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "New_Year_2027_Report.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function render() {
+  if (page === 0) showWelcome();
+  else if (page === 1) showName();
+  else if (page >= 2 && page <= 16) showQuestion();
+  else if (page === 17) showLetter();
+  else if (page === 18) showFinal();
+  else if (page === 19) showSummary();
+}
+
+render();
+</script>
+
+</body>
+</html>
